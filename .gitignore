@@ -1,4 +1,4 @@
 ﻿/.venv/
 *.env
 /.idea/
-*.png
+test_assets/
