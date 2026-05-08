@@ -2,3 +2,7 @@
 *.env
 /.idea/
 test_assets/
+uploads/
+outputs/
+__pycache__/
+core/__pycache__/

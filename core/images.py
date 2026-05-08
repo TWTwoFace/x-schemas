@@ -1,5 +1,11 @@
-﻿from PIL import Image
+﻿import uuid
+from pathlib import Path
+
+from PIL import Image
 import os
+
+OUTPUT_DIR = Path("outputs")
+OUTPUT_DIR.mkdir(exist_ok=True)
 
 def load_tiles(tile_folder, target_size) -> list[Image.Image]:
     tiles = []
@@ -8,9 +14,9 @@ def load_tiles(tile_folder, target_size) -> list[Image.Image]:
         tile_path = os.path.join(tile_folder, f"{i+1}.png")
 
         if os.path.exists(tile_path):
-            tile = Image.open(tile_path)
-            tile = tile.resize(target_size, Image.Resampling.LANCZOS)
-            tiles.append(tile)
+            with Image.open(tile_path) as tile:
+                image = tile.resize(target_size, Image.Resampling.LANCZOS)
+                tiles.append(image)
         else:
             print(f"Внимание: тайл {i} не найден")
 
@@ -41,9 +47,12 @@ def fill_opaque_areas(image: Image.Image, fill_color: tuple[int, int, int, int])
 
     return result
 
-def create_schema(image_path: str, quantize: int = 16) -> None:
-    with Image.open(image_path).convert("RGBA") as img:
-        quantized = img.quantize(quantize)
+def create_schema(image_path: str, quantize: int = 16) -> Path:
+
+    output: Path
+
+    with Image.open(image_path) as img:
+        quantized = img.convert("RGBA").quantize(quantize)
 
         tiles = load_tiles("assets", (50, 50))
         print(tiles)
@@ -59,6 +68,12 @@ def create_schema(image_path: str, quantize: int = 16) -> None:
                 tile = fill_save_transparency(tile, (0, 0, 0, 255))
 
                 mosaic_image.paste(tile, (x * 50, y * 50))
+                tile.close()
 
-        mosaic_image.save("test_assets/mosaic.png")
+
+
+        output = OUTPUT_DIR / f"{uuid.uuid4().hex}"
+        mosaic_image.save(output)
+
+    return output
 
