@@ -61,18 +61,24 @@ def create_schema(image_path: str, quantize: int = 16) -> Path:
 
         for x in range(quantized.width):
             for y in range(quantized.height):
+                *_, a = colored.getpixel((x, y))
+
+                if a == 0:
+                    image = Image.new("RGBA", (50, 50), "white")
+                    mosaic_image.paste(image, (x * 50, y * 50))
+                    continue
+
                 pixel = quantized.getpixel((x, y))
                 tile: Image.Image = tiles[pixel]
 
-                tile = fill_opaque_areas(tile, colored.getpixel((x, y)))
-                tile = fill_save_transparency(tile, (0, 0, 0, 255))
+                tile = fill_save_transparency(tile, colored.getpixel((x, y)))
 
                 mosaic_image.paste(tile, (x * 50, y * 50))
                 tile.close()
 
 
 
-        output = OUTPUT_DIR / f"{uuid.uuid4().hex}"
+        output = OUTPUT_DIR / f"{uuid.uuid4().hex}.png"
         mosaic_image.save(output)
 
     return output
