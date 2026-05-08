@@ -26,36 +26,24 @@ def fill_save_transparency(image: Image.Image, fill_color: tuple[int, int, int, 
 def fill_opaque_areas(image: Image.Image, fill_color: tuple[int, int, int, int]) -> Image.Image:
     original = image.convert("RGBA")
 
-    # Разделяем на каналы
     r, g, b, a = original.split()
 
-    # Создаем новое изображение нужного цвета (без прозрачности)
     if len(fill_color) == 3:  # Если передан RGB
         color_image = Image.new("RGB", original.size, fill_color)
-    else:  # Если передан RGBA
+    else:
         color_image = Image.new("RGBA", original.size, fill_color)
-        # Если цвет с прозрачностью, нужно правильно объединить
 
-    # Конвертируем цветное изображение в RGBA
     color_image_rgba = color_image.convert("RGBA")
 
-    # Вставляем цветное изображение, используя альфа-канал как маску
-    # НО наоборот: там где альфа НЕ равна 0, будет виден цвет
-    # Для этого создаем инвертированную маску? Нет, правильнее так:
-
-    # Вариант 1: самый простой - создать новое изображение и применить маску
     result = Image.new("RGBA", original.size)
-
-    # Закрашиваем всё цветом
     result.paste(color_image_rgba, (0, 0))
-
-    # Накладываем оригинальный альфа-канал (прозрачность)
     result.putalpha(a)
+
     return result
 
-def main() -> None:
-    with Image.open("test_assets/test.png").convert("RGBA") as img:
-        quantized = img.quantize(16)
+def create_schema(image_path: str, quantize: int = 16) -> None:
+    with Image.open(image_path).convert("RGBA") as img:
+        quantized = img.quantize(quantize)
 
         tiles = load_tiles("assets", (50, 50))
         print(tiles)
@@ -74,4 +62,3 @@ def main() -> None:
 
         mosaic_image.save("test_assets/mosaic.png")
 
-main()
