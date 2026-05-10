@@ -7,6 +7,8 @@ from starlette.responses import FileResponse
 
 from core.images import create_schema
 
+import struct
+
 app = FastAPI()
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
@@ -28,5 +30,3 @@ async def upload_png_file(colors: int = Form(ge=1, le=16), file: UploadFile = Fi
         media_type="image/png",
         filename=f"{file.filename}_schema.png"
     )
-
-

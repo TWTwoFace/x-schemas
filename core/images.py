@@ -4,6 +4,8 @@ from pathlib import Path
 from PIL import Image
 import os
 
+from settings.configs import settings
+
 OUTPUT_DIR = Path("outputs")
 OUTPUT_DIR.mkdir(exist_ok=True)
 
@@ -47,6 +49,29 @@ def fill_opaque_areas(image: Image.Image, fill_color: tuple[int, int, int, int])
 
     return result
 
+def fill_by_grid(image: Image.Image) -> None:
+    small_grid = Image.new("RGBA", image.size, (0, 0, 0, 0))
+
+    with Image.open("assets/cell_small.png").convert("RGBA") as small_grid_tile:
+        small_grid_tile = small_grid_tile.resize((settings.PIXEL_WIDTH, settings.PIXEL_WIDTH))
+        for x in range(0, image.width, settings.PIXEL_WIDTH):
+            for y in range(0, image.height, settings.PIXEL_WIDTH):
+                small_grid.paste(small_grid_tile, (x, y))
+
+    big_grid = Image.new("RGBA", image.size, (0, 0, 0, 0))
+
+    if not(image.width < settings.GRID_WIDTH * 2 or image.height < settings.GRID_WIDTH * 2):
+        with Image.open("assets/cell_large.png").convert("RGBA") as grid_tile:
+            grid_tile = grid_tile.resize((settings.GRID_WIDTH, settings.GRID_WIDTH))
+            for x in range(0, image.width, settings.GRID_WIDTH):
+                for y in range(0, image.height, settings.GRID_WIDTH):
+                    big_grid.paste(grid_tile, (x, y))
+
+    image.alpha_composite(small_grid)
+    image.alpha_composite(big_grid)
+
+
+
 def create_schema(image_path: str, quantize: int = 16) -> Path:
 
     output: Path
@@ -54,29 +79,29 @@ def create_schema(image_path: str, quantize: int = 16) -> Path:
     with Image.open(image_path) as img:
         quantized = img.convert("RGBA").quantize(quantize)
 
-        tiles = load_tiles("assets", (50, 50))
-        print(tiles)
-        mosaic_image = Image.new("RGBA", (quantized.width * 50, quantized.height * 50), "white")
+        tiles = load_tiles("assets", (settings.PIXEL_WIDTH, settings.PIXEL_WIDTH))
+        mosaic_image = Image.new("RGBA", (quantized.width * settings.PIXEL_WIDTH, quantized.height * settings.PIXEL_WIDTH), "white")
         colored = quantized.convert("RGBA")
 
         for x in range(quantized.width):
             for y in range(quantized.height):
-                *_, a = colored.getpixel((x, y))
+                r, g, b, a = colored.getpixel((x, y))
 
                 if a == 0:
-                    image = Image.new("RGBA", (50, 50), "white")
-                    mosaic_image.paste(image, (x * 50, y * 50))
+                    image = Image.new("RGBA", (settings.PIXEL_WIDTH, settings.PIXEL_WIDTH), "white")
+                    mosaic_image.paste(image, (x * settings.PIXEL_WIDTH, y * settings.PIXEL_WIDTH))
                     continue
 
                 pixel = quantized.getpixel((x, y))
                 tile: Image.Image = tiles[pixel]
-
+                color = (255 - r, 255 - g, 255 - b, 255)
+                tile = fill_opaque_areas(tile, color)
                 tile = fill_save_transparency(tile, colored.getpixel((x, y)))
 
-                mosaic_image.paste(tile, (x * 50, y * 50))
+                mosaic_image.paste(tile, (x * settings.PIXEL_WIDTH, y * settings.PIXEL_WIDTH))
                 tile.close()
 
-
+        fill_by_grid(mosaic_image)
 
         output = OUTPUT_DIR / f"{uuid.uuid4().hex}.png"
         mosaic_image.save(output)
