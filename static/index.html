@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+
+    <script src="/static/script.js" defer></script>
+</head>
+<body>
+    <div id='imageDiv'>
+        <img class='image' id="originImage" src="/static/default.png" alt="Исходный png">
+        <img class='image' id="schemaImage" src="/static/default.png" alt="Схема png">
+    </div>
+    
+    <div id='buttonsDiv'>
+        <button id="loadOrigin" class="btn">Загрузить</button>
+        <input type="file" id="fileInput" class="inputFile">
+        <input type="number" id="colorsNumber">
+        <button id="uploadButton" class="btn disabled">Создать схему</button>
+    </div>
+    <div id="downloadDiv">
+        <a id="downloadLink" class="btn disabled"> Скачать схему</a>
+    </div>
+</body>
+</html>

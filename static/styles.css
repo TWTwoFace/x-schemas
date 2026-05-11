@@ -1,0 +1,58 @@
+.btn {
+    padding: 10px 20px;
+     background: #007bff;
+    color: white; 
+    text-decoration: none; 
+    border-radius: 5px; 
+    display: inline-block; 
+    cursor: pointer;
+}
+
+.btn.disabled {
+    background: #ccc; 
+    cursor: not-allowed; 
+    pointer-events: none;
+}
+
+.inputFile {
+    display: none;
+}
+
+#originImage {
+    height: 600px;
+    width: auto;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+#schemaImage {
+    height: 600px;
+    width: auto;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+#imageDiv {
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    height: 700px;
+    width: 100%;
+}
+
+#buttonsDiv {
+    justify-content: center;
+    width: 100%;
+    display: flex;
+}
+
+#downloadDiv{
+    margin: 10px;
+    justify-content: center;
+    width: 100%;
+    display: flex;
+}
+
+.image {
+    margin: 20px;
+}
