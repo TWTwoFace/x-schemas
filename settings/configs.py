@@ -1,4 +1,6 @@
-﻿import yaml
+﻿from pathlib import Path
+
+import yaml
 from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -18,3 +20,9 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+UPLOAD_DIR = Path("uploads")
+UPLOAD_DIR.mkdir(exist_ok=True)
+
+OUTPUT_DIR = Path("outputs")
+OUTPUT_DIR.mkdir(exist_ok=True)
