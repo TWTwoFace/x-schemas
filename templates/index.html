@@ -3,16 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-
+    <title>XSchemas</title>
+    <script>
+        window.API_BASE_URL = "{{ api_url }}";
+        console.log(window.API_BASE_URL);
+    </script>
     <link rel="stylesheet" href="/static/styles.css">
 
     <script src="/static/script.js" defer></script>
 </head>
 <body>
     <div id='imageDiv'>
-        <img class='image' id="originImage" src="/static/default.png" alt="Исходный png">
-        <img class='image' id="schemaImage" src="/static/default.png" alt="Схема png">
+        <img class='image' id="originImage" src="/default.png" alt="Исходный png">
+        <img class='image' id="schemaImage" src="/default.png" alt="Схема png">
     </div>
     
     <div id='buttonsDiv'>

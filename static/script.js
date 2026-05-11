@@ -55,7 +55,7 @@ btn.addEventListener('click', async () => {
     formData.append("file", fileInput.files[0]);
     formData.append("colors", colorsNumber.value);
     try{
-        const responce = await fetch ('http://127.0.0.1:8000/create_schema', {
+        const responce = await fetch ('http://' + window.API_BASE_URL + '/create_schema', {
             method: 'POST',
             body: formData,
         });
